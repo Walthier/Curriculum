@@ -287,6 +287,7 @@
   let width = (canvas.width = window.innerWidth);
   let height = (canvas.height = window.innerHeight);
   let isMobile = width < 768;
+  let isCalmMode = prefersReducedMotion.matches;
   let canvasInView = true;
 
   const pointer = {
@@ -302,6 +303,10 @@
     red: '#780606',
     redBright: '#b01010',
     vintageCream: 'rgba(225, 205, 175, 0.24)',
+    orangeCircuit: 'rgba(255, 165, 0, 0.22)',
+    redCircuit: 'rgba(176, 16, 16, 0.26)',
+    orangeNode: 'rgba(255, 165, 0, 0.65)',
+    redNode: '#a80c0c',
   };
 
   let rubberEyes = [];
@@ -311,38 +316,60 @@
   let burstSparks = [];
   let filmDust = [];
 
-  // Precomputa un Path2D para cada engranaje (evita recalcular senos/cosenos cada frame)
-  function buildGearPath(r, teeth) {
-    const path = new Path2D();
+  // Pre-renderiza cada engranaje en un canvas offscreen (un solo drawImage por frame)
+  function buildGearSprite(r, teeth, color, lineWidth) {
+    const pad = 4;
+    const size = Math.ceil((r + pad) * 2);
+    const half = size * 0.5;
+    const off = document.createElement('canvas');
+    off.width = size;
+    off.height = size;
+    const octx = off.getContext('2d');
+    if (!octx) return { canvas: off, half };
+
+    octx.translate(half, half);
     const outerR = r;
     const innerR = r * 0.82;
     const steps = teeth * 2;
+    octx.beginPath();
     for (let i = 0; i < steps; i++) {
       const radius = i % 2 === 0 ? outerR : innerR;
       const angle = (i * Math.PI) / teeth;
       const gx = Math.cos(angle) * radius;
       const gy = Math.sin(angle) * radius;
-      if (i === 0) path.moveTo(gx, gy);
-      else path.lineTo(gx, gy);
+      if (i === 0) octx.moveTo(gx, gy);
+      else octx.lineTo(gx, gy);
     }
-    path.closePath();
-    return path;
+    octx.closePath();
+    octx.fillStyle = 'rgba(10, 8, 12, 0.72)';
+    octx.strokeStyle = color;
+    octx.lineWidth = lineWidth;
+    octx.fill();
+    octx.stroke();
+
+    octx.beginPath();
+    octx.arc(0, 0, r * 0.42, 0, Math.PI * 2);
+    octx.strokeStyle = 'rgba(255, 165, 0, 0.25)';
+    octx.stroke();
+
+    return { canvas: off, half };
   }
 
   function initScene() {
     isMobile = width < 768;
+    isCalmMode = prefersReducedMotion.matches;
 
-    // 1. Ojos estilo años 30 (2 en móvil, 4 simétricos en escritorio)
+    // 1. Ojos estilo años 30 (2 en móvil, 4 simétricos en los márgenes en escritorio)
     const eyePositions = isMobile
       ? [
           { xRatio: 0.08, yRatio: 0.35, radius: 18, phase: 0 },
           { xRatio: 0.92, yRatio: 0.65, radius: 18, phase: Math.PI },
         ]
       : [
-          { xRatio: 0.06, yRatio: 0.28, radius: 28, phase: 0 },
-          { xRatio: 0.94, yRatio: 0.28, radius: 28, phase: Math.PI },
-          { xRatio: 0.06, yRatio: 0.76, radius: 28, phase: 2.2 },
-          { xRatio: 0.94, yRatio: 0.76, radius: 28, phase: 5.0 },
+          { xRatio: 0.055, yRatio: 0.28, radius: 28, phase: 0 },
+          { xRatio: 0.945, yRatio: 0.28, radius: 28, phase: Math.PI },
+          { xRatio: 0.055, yRatio: 0.76, radius: 28, phase: 2.2 },
+          { xRatio: 0.945, yRatio: 0.76, radius: 28, phase: 5.0 },
         ];
 
     rubberEyes = eyePositions.map((pos, idx) => ({
@@ -353,34 +380,38 @@
       isOrange: idx % 2 === 0,
     }));
 
-    // 2. Engranajes retro-cyberpunk con Path2D cacheado (corregido bug teeth/speed)
+    // 2. Engranajes retro-cyberpunk con sprite offscreen cacheado
+    const gearLine = isMobile ? 1.8 : 2.2;
     const gearSpecs = isMobile
       ? [
-          { x: width * 0.05, y: height * 0.14, r: 38, teeth: 10, speed: 0.004, color: PALETTE.red },
-          { x: width * 0.95, y: height * 0.88, r: 42, teeth: 10, speed: -0.0035, color: 'rgba(255,165,0,0.24)' },
+          { x: width * 0.05, y: height * 0.14, r: 38, teeth: 10, speed: 0.2, color: PALETTE.red },
+          { x: width * 0.95, y: height * 0.88, r: 42, teeth: 10, speed: -0.17, color: 'rgba(255,165,0,0.26)' },
         ]
       : [
-          { x: width * 0.04, y: height * 0.14, r: 70, teeth: 12, speed: 0.004, color: PALETTE.red },
-          { x: width * 0.96, y: height * 0.14, r: 70, teeth: 12, speed: -0.004, color: PALETTE.red },
-          { x: width * 0.04, y: height * 0.9, r: 76, teeth: 14, speed: -0.0035, color: 'rgba(255,165,0,0.22)' },
-          { x: width * 0.96, y: height * 0.9, r: 76, teeth: 14, speed: 0.0035, color: 'rgba(255,165,0,0.22)' },
+          { x: width * 0.04, y: height * 0.14, r: 70, teeth: 12, speed: 0.2, color: PALETTE.red },
+          { x: width * 0.96, y: height * 0.14, r: 70, teeth: 12, speed: -0.2, color: PALETTE.red },
+          { x: width * 0.04, y: height * 0.9, r: 76, teeth: 14, speed: -0.17, color: 'rgba(255,165,0,0.24)' },
+          { x: width * 0.96, y: height * 0.9, r: 76, teeth: 14, speed: 0.17, color: 'rgba(255,165,0,0.24)' },
         ];
 
     vintageGears = gearSpecs.map((g) => ({
-      ...g,
-      path: buildGearPath(g.r, g.teeth),
+      x: g.x,
+      y: g.y,
+      speed: g.speed,
+      sprite: buildGearSprite(g.r, g.teeth, g.color, gearLine),
     }));
 
-    // 3. Nodos de circuitos reducidos (6 en móvil, 14 en escritorio: -75% cálculos O(n²))
-    const nodeCount = isMobile ? 6 : 14;
+    // 3. Nodos de circuitos (velocidades en px/segundo independientes de los FPS)
+    const nodeCount = isMobile ? 6 : isCalmMode ? 10 : 14;
+    const baseSpeed = isMobile ? 18 : 26;
     cyberCircuits = [];
     for (let i = 0; i < nodeCount; i++) {
       cyberCircuits.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * (isMobile ? 0.35 : 0.48),
-        vy: (Math.random() - 0.5) * (isMobile ? 0.35 : 0.48),
-        size: Math.random() * 1.6 + 1.8,
+        vx: (Math.random() - 0.5) * baseSpeed,
+        vy: (Math.random() - 0.5) * baseSpeed,
+        size: Math.random() * 1.5 + 1.8,
         isOrange: i % 2 === 0,
       });
     }
@@ -391,29 +422,30 @@
       { side: 1, xBase: width - (isMobile ? 10 : 38), freq: 0.011, amp: isMobile ? 6 : 16 },
     ];
 
-    // 5. Partículas de polvo livianas (6 en móvil, 12 en escritorio)
-    const dustCount = isMobile ? 6 : 12;
+    // 5. Partículas de polvo livianas (color precalculado para evitar strings por frame)
+    const dustCount = isMobile ? 6 : isCalmMode ? 8 : 12;
     filmDust = [];
     for (let i = 0; i < dustCount; i++) {
+      const alpha = Math.random() * 0.3 + 0.18;
       filmDust.push({
         x: Math.random() * width,
         y: Math.random() * height,
         r: Math.random() * 1.6 + 1,
-        vy: -(Math.random() * 0.3 + 0.14),
-        alpha: Math.random() * 0.3 + 0.16,
+        vy: -(Math.random() * 16 + 8), // px/segundo
+        starColor: `rgba(255, 165, 0, ${(alpha * 0.85).toFixed(2)})`,
         isStar: !isMobile && i % 3 === 0,
       });
     }
   }
 
   function spawnBurst(x, y) {
-    if (prefersReducedMotion.matches || splashActive) return;
+    if (isCalmMode || splashActive) return;
     const sparkCount = isMobile ? 4 : 8;
     const maxSparks = 16;
     for (let i = 0; i < sparkCount; i++) {
       if (burstSparks.length >= maxSparks) break;
       const angle = (Math.PI * 2 * i) / sparkCount;
-      const speed = Math.random() * 2.4 + 1.1;
+      const speed = Math.random() * 120 + 60; // px/segundo
       burstSparks.push({
         x,
         y,
@@ -425,21 +457,21 @@
     }
   }
 
-  // Ojo estilo años 30 sin shadowBlur (contornos nítidos de tinta)
+  // Ojo estilo años 30 sin shadowBlur ni Math.hypot
   function drawRubberHoseEye(eye, time) {
     const bounceY = Math.sin(time * 2.8 + eye.phase) * (isMobile ? 5 : 9);
     const squash = 1 + Math.sin(time * 5.6 + eye.phase) * 0.04;
 
     const dxMouse = pointer.x - eye.baseX;
     const dyMouse = pointer.y - (eye.baseY + bounceY);
-    const dist = Math.hypot(dxMouse, dyMouse) || 1;
-    const pull = Math.min(dist, 240) / 240;
+    const dist = Math.sqrt(dxMouse * dxMouse + dyMouse * dyMouse) || 1;
+    const pull = dist < 240 ? dist / 240 : 1;
 
     const cx = eye.baseX + (dxMouse / dist) * pull * 10;
     const cy = eye.baseY + bounceY + (dyMouse / dist) * pull * 10;
 
     // Cable que une el ojo al borde
-    const anchorX = eye.baseX < width / 2 ? 0 : width;
+    const anchorX = eye.baseX < width * 0.5 ? 0 : width;
     const anchorY = eye.baseY + 26;
     const ctrlX = (anchorX + cx) * 0.5;
     const ctrlY = anchorY + Math.sin(time * 3.0 + eye.phase) * 18;
@@ -459,7 +491,6 @@
     ctx.translate(cx, cy);
     ctx.scale(squash, 2 - squash);
 
-    // Aro exterior
     ctx.beginPath();
     ctx.arc(0, 0, eye.r, 0, Math.PI * 2);
     ctx.fillStyle = '#0e0b0e';
@@ -468,23 +499,20 @@
     ctx.strokeStyle = eye.isOrange ? 'rgba(255, 165, 0, 0.7)' : '#960a0a';
     ctx.stroke();
 
-    // Esclera vintage
     ctx.beginPath();
     ctx.arc(0, 0, eye.r * 0.75, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(28, 18, 16, 0.92)';
     ctx.fill();
 
-    // Pupila estilo pie-cut siguiendo el puntero
     const lookAngle = Math.atan2(dyMouse, dxMouse);
     const pupilOffset = eye.r * 0.24;
     const px = Math.cos(lookAngle) * pupilOffset;
     const py = Math.sin(lookAngle) * pupilOffset;
     const pupilRadius = eye.r * 0.42;
-    const pieOpen = 0.38;
 
     ctx.beginPath();
     ctx.moveTo(px, py);
-    ctx.arc(px, py, pupilRadius, lookAngle + pieOpen, lookAngle + Math.PI * 2 - pieOpen);
+    ctx.arc(px, py, pupilRadius, lookAngle + 0.38, lookAngle + Math.PI * 2 - 0.38);
     ctx.closePath();
     ctx.fillStyle = eye.isOrange ? PALETTE.orange : '#cc1414';
     ctx.fill();
@@ -492,29 +520,18 @@
     ctx.restore();
   }
 
-  // Engranaje con Path2D precalculado
+  // Engranaje dibujado con un solo drawImage desde sprite pre-renderizado
   function drawGear(gear, time) {
     ctx.save();
     ctx.translate(gear.x, gear.y);
-    ctx.rotate(time * 42 * gear.speed);
-
-    ctx.fillStyle = 'rgba(10, 8, 12, 0.72)';
-    ctx.strokeStyle = gear.color;
-    ctx.lineWidth = isMobile ? 1.8 : 2.2;
-    ctx.fill(gear.path);
-    ctx.stroke(gear.path);
-
-    ctx.beginPath();
-    ctx.arc(0, 0, gear.r * 0.42, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 165, 0, 0.25)';
-    ctx.stroke();
-
+    ctx.rotate(time * gear.speed);
+    ctx.drawImage(gear.sprite.canvas, -gear.sprite.half, -gear.sprite.half);
     ctx.restore();
   }
 
-  // Cables laterales simplificados (paso Y amplio para menor costo)
+  // Cables laterales simplificados
   function drawRubberHoseCables(time) {
-    const stepY = isMobile ? 44 : 28;
+    const stepY = isMobile ? 48 : 32;
     const dotInterval = isMobile ? 280 : 200;
 
     for (let t = 0; t < rubberHoseTubes.length; t++) {
@@ -522,7 +539,7 @@
       ctx.beginPath();
       for (let y = 0; y <= height; y += stepY) {
         const distY = Math.abs(y - pointer.y);
-        const mouseWave = Math.max(0, 1 - distY / 200) * 14 * -tube.side;
+        const mouseWave = distY < 200 ? (1 - distY / 200) * 14 * -tube.side : 0;
         const x = tube.xBase + Math.sin(y * tube.freq + time * 2.0) * tube.amp + mouseWave;
         if (y === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
@@ -538,7 +555,7 @@
 
       for (let y = 100; y < height; y += dotInterval) {
         const distY = Math.abs(y - pointer.y);
-        const mouseWave = Math.max(0, 1 - distY / 200) * 14 * -tube.side;
+        const mouseWave = distY < 200 ? (1 - distY / 200) * 14 * -tube.side : 0;
         const x = tube.xBase + Math.sin(y * tube.freq + time * 2.0) * tube.amp + mouseWave;
         ctx.beginPath();
         ctx.arc(x, y, isMobile ? 3.5 : 5, 0, Math.PI * 2);
@@ -551,123 +568,158 @@
     }
   }
 
-  // Trazos PCB agrupados en Path2D (solo 2 stroke + 2 fill por cuadro)
-  function drawCyberpunkCircuits() {
-    const maxDist = isMobile ? 130 : 165;
+  // Trazos PCB sin crear objetos Path2D por frame (cero presión de garbage collector)
+  function drawCyberpunkCircuits(dt) {
+    const maxDist = isMobile ? 130 : 170;
     const maxDistSq = maxDist * maxDist;
-    const mouseDistSqMax = (isMobile ? 140 : 180) ** 2;
+    const mouseDistSqMax = (isMobile ? 140 : 185) ** 2;
+    const len = cyberCircuits.length;
 
-    for (let i = 0; i < cyberCircuits.length; i++) {
+    for (let i = 0; i < len; i++) {
       const n = cyberCircuits[i];
-      n.x += n.vx;
-      n.y += n.vy;
+      n.x += n.vx * dt;
+      n.y += n.vy * dt;
       if (n.x < 0) n.x = width;
       else if (n.x > width) n.x = 0;
       if (n.y < 0) n.y = height;
       else if (n.y > height) n.y = 0;
     }
 
-    const orangeCircuitPath = new Path2D();
-    const redCircuitPath = new Path2D();
-    const orangeNodesPath = new Path2D();
-    const redNodesPath = new Path2D();
+    ctx.lineWidth = isMobile ? 1 : 1.2;
 
-    for (let i = 0; i < cyberCircuits.length; i++) {
+    // 1) Trazos naranjas
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
       const n = cyberCircuits[i];
-      for (let j = i + 1; j < cyberCircuits.length; j++) {
-        const m = cyberCircuits[j];
-        const dx = m.x - n.x;
-        const dy = m.y - n.y;
-        if (dx * dx + dy * dy < maxDistSq) {
-          const path = n.isOrange ? orangeCircuitPath : redCircuitPath;
-          path.moveTo(n.x, n.y);
-          path.lineTo(m.x, n.y);
-          path.lineTo(m.x, m.y);
+      if (n.isOrange) {
+        for (let j = i + 1; j < len; j++) {
+          const m = cyberCircuits[j];
+          const dx = m.x - n.x;
+          const dy = m.y - n.y;
+          if (dx * dx + dy * dy < maxDistSq) {
+            ctx.moveTo(n.x, n.y);
+            ctx.lineTo(m.x, n.y);
+            ctx.lineTo(m.x, m.y);
+          }
         }
       }
-
       if (pointer.active) {
         const dxM = pointer.x - n.x;
         const dyM = pointer.y - n.y;
         if (dxM * dxM + dyM * dyM < mouseDistSqMax) {
-          orangeCircuitPath.moveTo(n.x, n.y);
-          orangeCircuitPath.lineTo(pointer.x, n.y);
-          orangeCircuitPath.lineTo(pointer.x, pointer.y);
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(pointer.x, n.y);
+          ctx.lineTo(pointer.x, pointer.y);
         }
       }
-
-      const nodePath = n.isOrange ? orangeNodesPath : redNodesPath;
-      nodePath.moveTo(n.x + n.size, n.y);
-      nodePath.arc(n.x, n.y, n.size, 0, Math.PI * 2);
     }
+    ctx.strokeStyle = PALETTE.orangeCircuit;
+    ctx.stroke();
 
-    ctx.lineWidth = isMobile ? 1 : 1.2;
-    ctx.strokeStyle = 'rgba(255, 165, 0, 0.2)';
-    ctx.stroke(orangeCircuitPath);
+    // 2) Trazos rojos
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
+      const n = cyberCircuits[i];
+      if (n.isOrange) continue;
+      for (let j = i + 1; j < len; j++) {
+        const m = cyberCircuits[j];
+        const dx = m.x - n.x;
+        const dy = m.y - n.y;
+        if (dx * dx + dy * dy < maxDistSq) {
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(m.x, n.y);
+          ctx.lineTo(m.x, m.y);
+        }
+      }
+    }
+    ctx.strokeStyle = PALETTE.redCircuit;
+    ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(176, 16, 16, 0.24)';
-    ctx.stroke(redCircuitPath);
+    // 3) Nodos naranjas agrupados
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
+      const n = cyberCircuits[i];
+      if (!n.isOrange) continue;
+      ctx.moveTo(n.x + n.size, n.y);
+      ctx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = PALETTE.orangeNode;
+    ctx.fill();
 
-    ctx.fillStyle = 'rgba(255, 165, 0, 0.6)';
-    ctx.fill(orangeNodesPath);
-
-    ctx.fillStyle = '#a80c0c';
-    ctx.fill(redNodesPath);
+    // 4) Nodos rojos agrupados
+    ctx.beginPath();
+    for (let i = 0; i < len; i++) {
+      const n = cyberCircuits[i];
+      if (n.isOrange) continue;
+      ctx.moveTo(n.x + n.size, n.y);
+      ctx.arc(n.x, n.y, n.size, 0, Math.PI * 2);
+    }
+    ctx.fillStyle = PALETTE.redNode;
+    ctx.fill();
   }
 
-  function drawVintageFilmAndSparks(time) {
+  // Polvo agrupado en un solo fill() y chispas livianas
+  function drawVintageFilmAndSparks(time, dt) {
+    ctx.beginPath();
     for (let i = 0; i < filmDust.length; i++) {
       const d = filmDust[i];
-      d.y += d.vy;
+      d.y += d.vy * dt;
       if (d.y < -10) {
         d.y = height + 10;
         d.x = Math.random() * width;
       }
-
-      if (d.isStar) {
-        const twinkle = (Math.sin(time * 3.5 + d.x) + 1) * 0.5;
-        const r = (d.r + 3) * (0.65 + twinkle * 0.45);
-        ctx.fillStyle = `rgba(255, 165, 0, ${d.alpha * 0.85})`;
-        ctx.beginPath();
-        ctx.moveTo(d.x, d.y - r);
-        ctx.lineTo(d.x + r * 0.35, d.y - r * 0.35);
-        ctx.lineTo(d.x + r, d.y);
-        ctx.lineTo(d.x + r * 0.35, d.y + r * 0.35);
-        ctx.lineTo(d.x, d.y + r);
-        ctx.lineTo(d.x - r * 0.35, d.y + r * 0.35);
-        ctx.lineTo(d.x - r, d.y);
-        ctx.lineTo(d.x - r * 0.35, d.y - r * 0.35);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.fillStyle = PALETTE.vintageCream;
-        ctx.beginPath();
+      if (!d.isStar) {
+        ctx.moveTo(d.x + d.r, d.y);
         ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fill();
       }
     }
+    ctx.fillStyle = PALETTE.vintageCream;
+    ctx.fill();
 
-    for (let i = burstSparks.length - 1; i >= 0; i--) {
-      const s = burstSparks[i];
-      s.x += s.vx;
-      s.y += s.vy;
-      s.life -= isMobile ? 0.05 : 0.035;
-      if (s.life <= 0) {
-        burstSparks.splice(i, 1);
-        continue;
-      }
-      ctx.fillStyle = s.isOrange
-        ? `rgba(255, 165, 0, ${s.life})`
-        : `rgba(184, 20, 20, ${s.life})`;
+    for (let i = 0; i < filmDust.length; i++) {
+      const d = filmDust[i];
+      if (!d.isStar) continue;
+      const twinkle = (Math.sin(time * 3.2 + d.x) + 1) * 0.5;
+      const r = (d.r + 3) * (0.65 + twinkle * 0.45);
+      const inner = r * 0.35;
+      ctx.fillStyle = d.starColor;
       ctx.beginPath();
-      ctx.arc(s.x, s.y, (isMobile ? 2.2 : 2.8) * s.life, 0, Math.PI * 2);
+      ctx.moveTo(d.x, d.y - r);
+      ctx.lineTo(d.x + inner, d.y - inner);
+      ctx.lineTo(d.x + r, d.y);
+      ctx.lineTo(d.x + inner, d.y + inner);
+      ctx.lineTo(d.x, d.y + r);
+      ctx.lineTo(d.x - inner, d.y + inner);
+      ctx.lineTo(d.x - r, d.y);
+      ctx.lineTo(d.x - inner, d.y - inner);
+      ctx.closePath();
       ctx.fill();
+    }
+
+    if (burstSparks.length > 0) {
+      const decay = isMobile ? 2.4 : 1.9;
+      for (let i = burstSparks.length - 1; i >= 0; i--) {
+        const s = burstSparks[i];
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        s.life -= decay * dt;
+        if (s.life <= 0) {
+          burstSparks.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = s.life;
+        ctx.fillStyle = s.isOrange ? PALETTE.orange : '#b81414';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, (isMobile ? 2.2 : 2.8) * s.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
     }
   }
 
-  function renderFrame(time) {
+  function renderFrame(time, dt) {
     ctx.clearRect(0, 0, width, height);
-    drawCyberpunkCircuits();
+    drawCyberpunkCircuits(dt);
     for (let i = 0; i < vintageGears.length; i++) {
       drawGear(vintageGears[i], time);
     }
@@ -675,22 +727,17 @@
     for (let i = 0; i < rubberEyes.length; i++) {
       drawRubberHoseEye(rubberEyes[i], time);
     }
-    drawVintageFilmAndSparks(time);
+    drawVintageFilmAndSparks(time, dt);
   }
 
   initScene();
 
-  let startTime = performance.now();
+  let simTime = 0;
   let lastFrameTime = performance.now();
   let rafId = null;
 
   function shouldAnimate() {
-    return (
-      !document.hidden &&
-      !splashActive &&
-      canvasInView &&
-      !prefersReducedMotion.matches
-    );
+    return !document.hidden && !splashActive && canvasInView;
   }
 
   function stopLoop() {
@@ -701,12 +748,7 @@
   }
 
   function startLoop() {
-    if (rafId !== null) return;
-    if (prefersReducedMotion.matches) {
-      renderFrame(0);
-      return;
-    }
-    if (!shouldAnimate()) return;
+    if (rafId !== null || !shouldAnimate()) return;
     lastFrameTime = performance.now();
     rafId = requestAnimationFrame(animate);
   }
@@ -715,25 +757,29 @@
     rafId = null;
     if (!shouldAnimate()) return;
 
-    const targetFPS = isMobile ? 30 : 48;
-    const interval = 1000 / targetFPS;
-    const delta = now - lastFrameTime;
-
-    if (delta >= interval) {
-      lastFrameTime = now - (delta % interval);
-      const time = (now - startTime) * 0.001;
-
-      if (!pointer.active) {
-        pointer.targetX = width * 0.5 + Math.cos(time * 0.75) * (width * 0.25);
-        pointer.targetY = height * 0.5 + Math.sin(time * 1.0) * (height * 0.2);
-      }
-
-      pointer.x += (pointer.targetX - pointer.x) * (isMobile ? 0.12 : 0.08);
-      pointer.y += (pointer.targetY - pointer.y) * (isMobile ? 0.12 : 0.08);
-
-      renderFrame(time);
+    // 30 FPS en móvil o modo suave (divisor exacto 2:1 de 60Hz, cero tirones), 60 FPS nativo en PC
+    const limit30 = isMobile || isCalmMode;
+    const deltaMs = now - lastFrameTime;
+    if (limit30 && deltaMs < 32) {
+      rafId = requestAnimationFrame(animate);
+      return;
     }
 
+    lastFrameTime = now;
+    const rawDt = Math.min(0.05, Math.max(0.001, deltaMs * 0.001));
+    const dt = isCalmMode ? rawDt * 0.72 : rawDt;
+    simTime += dt;
+
+    if (!pointer.active) {
+      pointer.targetX = width * 0.5 + Math.cos(simTime * 0.75) * (width * 0.25);
+      pointer.targetY = height * 0.5 + Math.sin(simTime * 1.0) * (height * 0.2);
+    }
+
+    const follow = 1 - Math.exp(-5 * rawDt);
+    pointer.x += (pointer.targetX - pointer.x) * follow;
+    pointer.y += (pointer.targetY - pointer.y) * follow;
+
+    renderFrame(simTime, dt);
     rafId = requestAnimationFrame(animate);
   }
 
@@ -753,7 +799,7 @@
     canvasObserver.observe(canvas);
   }
 
-  // Pausar completamente cuando la pestaña está inactiva
+  // Pausar completamente cuando la pestaña está inactiva (sin saltos al volver)
   document.addEventListener('visibilitychange', () => {
     document.body.classList.toggle('tab-hidden', document.hidden);
     if (document.hidden) {
@@ -763,17 +809,13 @@
     }
   });
 
-  // Escuchar cambios en prefers-reduced-motion en vivo
+  // Ajustar modo suave en vivo si cambia prefers-reduced-motion
   prefersReducedMotion.addEventListener('change', () => {
-    if (prefersReducedMotion.matches) {
-      stopLoop();
-      renderFrame(0);
-    } else {
-      startLoop();
-    }
+    initScene();
+    startLoop();
   });
 
-  // Resize con debounce vía rAF / timer liviano
+  // Resize con debounce liviano
   let resizeTimer = null;
   window.addEventListener('resize', () => {
     window.clearTimeout(resizeTimer);
@@ -783,11 +825,8 @@
       if (Math.abs(newWidth - width) > 10 || Math.abs(newHeight - height) > 80) {
         width = canvas.width = newWidth;
         height = canvas.height = newHeight;
-        isMobile = width < 768;
         initScene();
-        if (prefersReducedMotion.matches) {
-          renderFrame(0);
-        }
+        renderFrame(simTime, 0);
       }
     }, 180);
   });
@@ -831,8 +870,8 @@
     spawnBurst(e.clientX, e.clientY);
   });
 
-  // Dibujar un primer cuadro estático inmediatamente (o iniciar loop si no hay splash)
-  renderFrame(0);
+  // Dibujar un primer cuadro inicial (el loop arranca apenas termina el splash)
+  renderFrame(0, 0);
   if (!splashActive) {
     startLoop();
   }

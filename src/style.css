@@ -536,30 +536,30 @@ body.splash-active {
   z-index: 1;
   pointer-events: none;
   display: block;
+  contain: strict;
+  transform: translateZ(0);
 }
 
-/* Textura sutil de scanlines */
+/* Scanlines y viñeta combinadas en una sola capa fija (menos overdraw GPU) */
 .cyber-scanlines {
-  position: fixed;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.16) 0px,
-    rgba(0, 0, 0, 0.16) 1px,
-    transparent 1px,
-    transparent 4px
-  );
+  display: none;
 }
 
-/* Viñeta liviana con radial-gradient (reemplaza box-shadow inset de 110px) */
 .cyber-vignette {
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
-  background: radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.78) 100%);
+  contain: strict;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 55%, rgba(0, 0, 0, 0.78) 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 1px,
+      transparent 1px,
+      transparent 4px
+    );
 }
 
 /* ==========================================================================
@@ -765,6 +765,7 @@ body.splash-active {
   display: flex;
   flex-direction: column;
   align-items: center;
+  contain: layout style;
 }
 
 /* Encabezado de cada sección 100% simétrico (sin backdrop-filter) */
@@ -1945,8 +1946,9 @@ body.tab-hidden .anim-when-visible {
 }
 
 /* ==========================================================================
-   12. ACCESIBILIDAD: RESPETO A PREFERS-REDUCED-MOTION
-   Mantiene visible la pantalla de carga de 1.7s y desactiva movimiento continuo
+   12. ACCESIBILIDAD: MODO SUAVE PARA PREFERS-REDUCED-MOTION
+   Mantiene visible el splash de 1.7s y el fondo en movimiento suave (30 FPS),
+   desactivando giros gigantes y saltos bruscos
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -1954,7 +1956,6 @@ body.tab-hidden .anim-when-visible {
   }
 
   .intro-splash-sunburst,
-  .status-indicator,
   .splash-star,
   .circuit-node,
   .reactor-pulse-glow {
