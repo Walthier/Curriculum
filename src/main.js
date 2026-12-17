@@ -40,98 +40,92 @@
   }
 
   if (introSplash) {
-    if (prefersReducedMotion.matches) {
-      introSplash.style.display = 'none';
-      document.body.classList.remove('splash-active');
-      revealMainUI(false);
-    } else {
-      splashActive = true;
-      document.body.classList.add('splash-active');
+    splashActive = true;
+    document.body.classList.add('splash-active');
 
-      const duration = 1700; // 1.7 segundos
-      const holdAfterFull = 100;
-      const startTime = performance.now();
-      // Medimos el ancho de la pista una sola vez antes del loop para evitar layout thrashing
-      const trackWidth = progressTrack ? progressTrack.clientWidth : 280;
-      let lastPct = -1;
-      let closed = false;
-      let splashRafId = null;
+    const duration = 1700; // 1.7 segundos
+    const holdAfterFull = 100;
+    const startTime = performance.now();
+    // Medimos el ancho de la pista una sola vez antes del loop para evitar layout thrashing
+    const trackWidth = progressTrack && progressTrack.clientWidth > 0 ? progressTrack.clientWidth : 280;
+    let lastPct = -1;
+    let closed = false;
+    let splashRafId = null;
 
-      function applyProgress(ratio) {
-        const clamped = Math.max(0, Math.min(1, ratio));
-        if (progressFill) {
-          progressFill.style.transform = `scaleX(${clamped})`;
-        }
-        if (progressHead) {
-          const headX = clamped * trackWidth - 7;
-          progressHead.style.transform = `translate3d(${headX}px, -50%, 0)`;
-        }
-        const pct = Math.round(clamped * 100);
-        if (pct !== lastPct) {
-          lastPct = pct;
-          if (statusPct) statusPct.textContent = `${pct}%`;
-        }
+    function applyProgress(ratio) {
+      const clamped = Math.max(0, Math.min(1, ratio));
+      if (progressFill) {
+        progressFill.style.transform = `scaleX(${clamped})`;
       }
-
-      function closeSplash() {
-        if (closed) return;
-        closed = true;
-        if (splashRafId !== null) {
-          cancelAnimationFrame(splashRafId);
-          splashRafId = null;
-        }
-
-        applyProgress(1);
-        introSplash.classList.add('splash-closing');
-        document.body.classList.remove('splash-active');
-        splashActive = false;
-
-        if (heroCard) {
-          heroCard.classList.add('hero-spotlight');
-        }
-
-        if (typeof onSplashFinished === 'function') {
-          onSplashFinished();
-        }
-
-        const closeStart = performance.now();
-        let navShown = false;
-
-        function finishTransition(now) {
-          const elapsed = now - closeStart;
-          if (!navShown && elapsed >= 220) {
-            navShown = true;
-            if (navWrapper) navWrapper.classList.remove('navbar-hidden');
-          }
-          if (elapsed < 450) {
-            requestAnimationFrame(finishTransition);
-          } else {
-            introSplash.style.display = 'none';
-            introSplash.style.willChange = 'auto';
-          }
-        }
-        requestAnimationFrame(finishTransition);
+      if (progressHead) {
+        const headX = clamped * trackWidth - 7;
+        progressHead.style.transform = `translate3d(${headX}px, -50%, 0)`;
       }
-
-      function stepSplash(now) {
-        if (closed) return;
-        const elapsed = now - startTime;
-        const ratio = Math.min(1, elapsed / duration);
-        applyProgress(ratio);
-
-        if (elapsed < duration + holdAfterFull) {
-          splashRafId = requestAnimationFrame(stepSplash);
-        } else {
-          closeSplash();
-        }
+      const pct = Math.round(clamped * 100);
+      if (pct !== lastPct) {
+        lastPct = pct;
+        if (statusPct) statusPct.textContent = `${pct}%`;
       }
-
-      splashRafId = requestAnimationFrame(stepSplash);
-
-      // Permite saltar la animación tocando o haciendo clic
-      introSplash.addEventListener('click', closeSplash, { once: true });
-      introSplash.addEventListener('touchstart', closeSplash, { passive: true, once: true });
     }
+
+    function closeSplash() {
+      if (closed) return;
+      closed = true;
+      if (splashRafId !== null) {
+        cancelAnimationFrame(splashRafId);
+        splashRafId = null;
+      }
+
+      applyProgress(1);
+      introSplash.classList.add('splash-closing');
+      document.body.classList.remove('splash-active');
+      splashActive = false;
+
+      if (heroCard && !prefersReducedMotion.matches) {
+        heroCard.classList.add('hero-spotlight');
+      }
+
+      if (typeof onSplashFinished === 'function') {
+        onSplashFinished();
+      }
+
+      const closeStart = performance.now();
+      let navShown = false;
+
+      function finishTransition(now) {
+        const elapsed = now - closeStart;
+        if (!navShown && elapsed >= 220) {
+          navShown = true;
+          if (navWrapper) navWrapper.classList.remove('navbar-hidden');
+        }
+        if (elapsed < 450) {
+          requestAnimationFrame(finishTransition);
+        } else {
+          introSplash.style.display = 'none';
+          introSplash.style.willChange = 'auto';
+        }
+      }
+      requestAnimationFrame(finishTransition);
+    }
+
+    function stepSplash(now) {
+      if (closed) return;
+      const elapsed = now - startTime;
+      const ratio = Math.min(1, elapsed / duration);
+      applyProgress(ratio);
+
+      if (elapsed < duration + holdAfterFull) {
+        splashRafId = requestAnimationFrame(stepSplash);
+      } else {
+        closeSplash();
+      }
+    }
+
+    splashRafId = requestAnimationFrame(stepSplash);
+
+    // Permite saltar la animación tocando o haciendo clic
+    introSplash.addEventListener('click', closeSplash, { once: true });
+    introSplash.addEventListener('touchstart', closeSplash, { passive: true, once: true });
   } else {
     revealMainUI(false);
   }
