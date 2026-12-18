@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Don Pochoclon</title>
+<title>Don Pochoclón</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23D62828'/%3E%3Ctext x='50%25' y='54%25' font-size='34' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%8D%BF%3C/text%3E%3C/svg%3E">
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
@@ -173,6 +174,39 @@ textarea{
     height:150px;
 }
 
+.form-demo-note{
+    text-align:center;
+    font-size:0.88rem;
+    color:#f3f3f3;
+    opacity:0.9;
+}
+
+.form-feedback{
+    display:none;
+    padding:14px 16px;
+    border-radius:10px;
+    font-size:0.95rem;
+    line-height:1.5;
+    font-weight:bold;
+    text-align:center;
+}
+
+.form-feedback.visible{
+    display:block;
+}
+
+.form-feedback.info{
+    background:#1f2e22;
+    color:#ffe082;
+    border:2px solid var(--secundario);
+}
+
+.form-feedback.error{
+    background:#5a1616;
+    color:#ffffff;
+    border:2px solid #ffb703;
+}
+
 /* FOOTER */
 footer{
     background:var(--primario);
@@ -200,6 +234,12 @@ footer{
         flex-direction:column;
         gap:10px;
     }
+
+    nav ul{
+        flex-wrap:wrap;
+        justify-content:center;
+        gap:12px;
+    }
 }
 </style>
 </head>
@@ -208,7 +248,7 @@ footer{
 <nav>
     <div class="logo">
         <i class="fa-solid fa-drumstick-bite"></i>
-        Don Pochoclon
+        Don Pochoclón
     </div>
 
     <ul>
@@ -220,7 +260,7 @@ footer{
 </nav>
 
 <section class="hero" id="inicio">
-    <h1>Don Pochoclon</h1>
+    <h1>Don Pochoclón</h1>
     <p>
         Los mejores conos de pochoclos de pollo con salsas
         variadas y sabor explosivo.
@@ -263,16 +303,18 @@ footer{
 <section class="contacto" id="contacto">
     <h2 class="titulo">Contacto</h2>
 
-    <form class="formulario" onsubmit="event.preventDefault();">
-        <input type="text" placeholder="Nombre">
-        <input type="email" placeholder="Correo">
-        <textarea placeholder="Mensaje"></textarea>
+    <form class="formulario" id="contact-form" novalidate>
+        <input type="text" name="nombre" id="nombre" placeholder="Nombre" required>
+        <input type="email" name="correo" id="correo" placeholder="Correo" required>
+        <textarea name="mensaje" id="mensaje" placeholder="Mensaje" required></textarea>
         <button class="btn" type="submit">Enviar</button>
+        <p class="form-demo-note">* Formulario de demostración: esta página es una práctica y no envía datos reales.</p>
+        <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
     </form>
 </section>
 
 <footer>
-    <p>© 2026 Don Pochoclon - Todos los derechos reservados</p>
+    <p>© 2026 Don Pochoclón - Todos los derechos reservados</p>
 
     <div class="redes">
         <i class="fab fa-facebook"></i>
@@ -285,6 +327,34 @@ footer{
 function verCombos(){
     document.getElementById("combos")
     .scrollIntoView({behavior:"smooth"});
+}
+
+const contactForm = document.getElementById("contact-form");
+const formFeedback = document.getElementById("form-feedback");
+
+if (contactForm && formFeedback) {
+    contactForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const nombre = document.getElementById("nombre").value.trim();
+        const correo = document.getElementById("correo").value.trim();
+        const mensaje = document.getElementById("mensaje").value.trim();
+
+        if (!nombre || !correo || !mensaje) {
+            formFeedback.textContent = "Completá tu nombre, correo y mensaje para probar el formulario de demostración.";
+            formFeedback.className = "form-feedback visible error";
+            return;
+        }
+
+        if (!correo.includes("@") || !correo.includes(".")) {
+            formFeedback.textContent = "Ingresá un correo con formato válido (por ejemplo, nombre@correo.com).";
+            formFeedback.className = "form-feedback visible error";
+            return;
+        }
+
+        formFeedback.textContent = "✓ Envío simulado para " + nombre + ". Don Pochoclón es una página de demostración, por lo que este formulario no envía datos reales.";
+        formFeedback.className = "form-feedback visible info";
+        contactForm.reset();
+    });
 }
 </script>
 

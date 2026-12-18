@@ -1488,6 +1488,73 @@ body.tab-hidden .anim-when-visible {
   line-height: 1.62;
 }
 
+.project-highlights {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+  margin-top: 0.15rem;
+}
+
+.project-highlight-item {
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  background: var(--bg-card-inner);
+  border: 1px solid rgba(120, 6, 6, 0.55);
+  border-left: 3px solid var(--color-orange);
+  border-radius: 8px;
+  padding: 0.55rem 0.75rem;
+}
+
+.project-highlight-item strong {
+  color: var(--color-orange);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+/* Espacio preparado para el próximo proyecto (Juego PC contra reloj) */
+.project-card-upcoming {
+  border-style: dashed;
+  border-color: rgba(255, 165, 0, 0.65);
+}
+
+.project-header-upcoming {
+  background: linear-gradient(135deg, rgba(120, 6, 6, 0.78) 0%, rgba(28, 12, 20, 0.95) 100%);
+}
+
+.upcoming-content-grid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1;
+}
+
+.screen-pc-game {
+  background: radial-gradient(circle at 50% 50%, rgba(255, 165, 0, 0.16) 0%, rgba(120, 6, 6, 0.22) 55%, #060509 100%);
+}
+
+.upcoming-status-bar {
+  width: 100%;
+  margin-top: 0.35rem;
+  display: flex;
+  justify-content: center;
+}
+
+.upcoming-pill {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-orange);
+  background: rgba(120, 6, 6, 0.35);
+  border: 1.5px dashed rgba(255, 165, 0, 0.6);
+  border-radius: 8px;
+  padding: 0.5rem 0.95rem;
+  width: 100%;
+  text-align: center;
+}
+
 .project-tech-row {
   display: flex;
   flex-wrap: wrap;
@@ -1845,6 +1912,45 @@ body.tab-hidden .anim-when-visible {
     align-items: center;
     justify-content: center;
     text-align: center;
+  }
+
+  .project-card-upcoming {
+    grid-column: 1 / -1;
+  }
+
+  .upcoming-content-grid {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.9fr) 1.35fr;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1.15rem 1.35rem 1.35rem;
+  }
+
+  .upcoming-mockup-frame {
+    width: 100%;
+    margin: 0;
+  }
+
+  .upcoming-body {
+    padding: 0;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .upcoming-body .project-title,
+  .upcoming-body .project-desc {
+    min-height: auto;
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  .upcoming-body .project-tech-row,
+  .upcoming-body .upcoming-status-bar {
+    justify-content: flex-start;
+  }
+
+  .upcoming-pill {
+    width: auto;
   }
 
   .contact-header-right {

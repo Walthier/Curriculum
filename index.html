@@ -468,6 +468,70 @@
       <!-- Cuadrícula simétrica de Proyectos (Mobile-first a 1 col, Desktop a 2 col) -->
       <div class="projects-grid">
 
+        <!-- ESPACIO PREPARADO (Proyecto destacado al inicio): Juego de armar la PC contra reloj.
+             Cuando esté listo, quitar la clase "project-card-upcoming", actualizar la descripción,
+             completar "Qué problema resolví" / "Qué aprendí" y reemplazar el botón de estado
+             por los enlaces reales de "Visitar página" y "Código GitHub". -->
+        <article class="project-card project-card-upcoming neo-box cyber-card" aria-label="Próximo proyecto: Juego de armar una PC contra reloj">
+          <div class="project-card-header project-header-upcoming">
+            <span class="project-tag">PRÓXIMAMENTE • EN DESARROLLO</span>
+            <div class="project-icon-wrapper" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 1.5"></path>
+                <path d="M9 2h6"></path>
+                <path d="M12 2v3"></path>
+              </svg>
+            </div>
+          </div>
+
+          <div class="upcoming-content-grid">
+            <div class="project-mockup-frame upcoming-mockup-frame" aria-hidden="true">
+              <div class="mockup-header-bar">
+                <span class="mockup-dot dot-red"></span>
+                <span class="mockup-dot dot-yellow"></span>
+                <span class="mockup-dot dot-green"></span>
+                <span class="mockup-url">pc-builder-contra-reloj • en desarrollo</span>
+              </div>
+              <div class="mockup-screen screen-pc-game">
+                <div class="screen-preview-content">
+                  <div class="mini-badge-row">
+                    <span class="mini-dot-live"></span>
+                    <span class="mini-screen-tag">⏱️ 00:45 • MODO CONTRA RELOJ</span>
+                  </div>
+                  <div class="mini-screen-hero">
+                    <div class="mini-avatar-box">PC</div>
+                    <div class="mini-text-lines">
+                      <span class="line line-lg"></span>
+                      <span class="line line-md"></span>
+                      <span class="line line-sm"></span>
+                    </div>
+                  </div>
+                  <div class="mini-chips-grid">
+                    <span>CPU</span><span>RAM</span><span>GPU</span><span>JS</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="project-card-body upcoming-body">
+              <h3 class="project-title">Juego: Armado de PC Contra Reloj</h3>
+              <p class="project-desc">
+                Espacio reservado para un minijuego interactivo en JavaScript donde hay que ensamblar los componentes correctos de una computadora antes de que se termine el tiempo.
+              </p>
+              <div class="project-tech-row">
+                <span class="mini-cyber-tag">HTML5 y CSS3</span>
+                <span class="mini-cyber-tag">JavaScript</span>
+                <span class="mini-cyber-tag">Hardware PC</span>
+                <span class="mini-cyber-tag">En desarrollo</span>
+              </div>
+              <div class="upcoming-status-bar">
+                <span class="upcoming-pill">🛠️ Espacio preparado — Se publicará pronto</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
         <!-- Proyecto 1: Portfolio de Prueba (walthier.github.io/PortFolio) -->
         <article class="project-card neo-box cyber-card">
           <div class="project-card-header">
@@ -515,6 +579,14 @@
             <p class="project-desc">
               Primer portfolio web de práctica publicado en GitHub Pages, desarrollado con HTML5, CSS3 y JavaScript con estética retro y diseño adaptable.
             </p>
+            <div class="project-highlights">
+              <p class="project-highlight-item">
+                <strong>Qué problema resolví:</strong> Reunir mi presentación, habilidades y datos de contacto en una página propia, ordenada y legible en cualquier pantalla.
+              </p>
+              <p class="project-highlight-item">
+                <strong>Qué aprendí:</strong> Maquetación mobile-first con Flexbox y CSS Grid, interactividad en JavaScript y publicación en GitHub Pages.
+              </p>
+            </div>
             <div class="project-tech-row">
               <span class="mini-cyber-tag">HTML5</span>
               <span class="mini-cyber-tag">CSS3</span>
@@ -583,8 +655,16 @@
           <div class="project-card-body">
             <h3 class="project-title">Don Pochoclón</h3>
             <p class="project-desc">
-              Landing page de práctica para un emprendimiento ficticio, enfocada en maquetación moderna, tarjetas de combos y diseño adaptable a distintos dispositivos.
+              Landing page de práctica para el emprendimiento ficticio Don Pochoclón, enfocada en tarjetas de combos, precios claros y diseño adaptable.
             </p>
+            <div class="project-highlights">
+              <p class="project-highlight-item">
+                <strong>Qué problema resolví:</strong> Mostrar combos, precios y contacto de un negocio gastronómico en una sola página clara y rápida de recorrer.
+              </p>
+              <p class="project-highlight-item">
+                <strong>Qué aprendí:</strong> Estructurar una landing comercial con grillas responsivas, navegación por secciones y feedback de formularios en JS.
+              </p>
+            </div>
             <div class="project-tech-row">
               <span class="mini-cyber-tag">Landing Page</span>
               <span class="mini-cyber-tag">HTML5 y CSS3</span>

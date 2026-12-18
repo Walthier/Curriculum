@@ -73,8 +73,19 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
+      text-decoration: none;
       box-shadow: 0 2px 0 #000000;
       transition: transform 0.15s, background 0.15s, border-color 0.15s;
+    }
+    .top-btn-download {
+      background: #FFA500;
+      color: #000000;
+      border-color: #000000;
+      box-shadow: 0 2px 0 #780606;
+    }
+    .top-btn-download:hover {
+      background: #ffb733;
+      border-color: #000000;
     }
     .top-btn:hover {
       transform: translateY(-1px);
@@ -245,7 +256,9 @@
     /* ─── PRINT BTN ─── */
     .print-bar {
       display: flex;
+      flex-wrap: wrap;
       justify-content: center;
+      gap: 0.85rem;
       padding: 1.5rem 2.5rem;
       border-top: 2px dashed #ddd;
       background: #fafafa;
@@ -257,6 +270,7 @@
       font-family: 'Roboto Mono', monospace;
       font-size: 0.85rem;
       font-weight: 700;
+      text-decoration: none;
       background: #FFA500;
       color: #000;
       border: 2.5px solid #000;
@@ -266,11 +280,18 @@
       transition: transform 0.1s, box-shadow 0.1s;
     }
     .print-btn:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #780606; }
+    .print-btn-secondary {
+      background: #780606;
+      color: #FFA500;
+      border-color: #FFA500;
+      box-shadow: 3px 3px 0 #000;
+    }
+    .print-btn-secondary:hover { box-shadow: 5px 5px 0 #000; }
 
-    /* Impresión / exportación a PDF limpia garantizada (incluso desde Modo Cyberpunk) */
+    /* Impresión / exportación a PDF limpia garantizada en 1 hoja A4 (incluso desde Modo Cyberpunk) */
     @page {
       size: A4;
-      margin: 10mm;
+      margin: 7mm;
     }
 
     @media print {
@@ -295,34 +316,55 @@
       .cv-header {
         background: #000000 !important;
         color: #ffffff !important;
-        padding: 1.4rem 1.8rem !important;
+        padding: 0.88rem 1.35rem !important;
+        gap: 0.22rem !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+      }
+      .cv-name {
+        font-size: 1.6rem !important;
+      }
+      .cv-role {
+        font-size: 0.8rem !important;
+      }
+      .cv-contact-row {
+        gap: 0.25rem 0.95rem !important;
+        margin-top: 0.3rem !important;
+        font-size: 0.71rem !important;
       }
       .cv-body,
       body.dark-mode .cv-body {
         color: #111111 !important;
-        padding: 1.4rem 1.8rem !important;
-        gap: 1.25rem !important;
+        padding: 0.85rem 1.35rem !important;
+        gap: 0.72rem !important;
       }
       .cv-section-title,
       body.dark-mode .cv-section-title {
         color: #780606 !important;
         border-bottom-color: #000000 !important;
+        font-size: 0.71rem !important;
+        padding-bottom: 0.2rem !important;
+        margin-bottom: 0.45rem !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
+      }
+      .cv-entry {
+        margin-bottom: 0.52rem !important;
       }
       .cv-entry-title,
       body.dark-mode .cv-entry-title {
         color: #000000 !important;
+        font-size: 0.86rem !important;
       }
       .cv-entry-sub,
       body.dark-mode .cv-entry-sub {
         color: #444444 !important;
+        font-size: 0.76rem !important;
       }
       .cv-entry-right,
       body.dark-mode .cv-entry-right {
         color: #555555 !important;
+        font-size: 0.71rem !important;
       }
       .cv-summary p,
       .cv-entry-desc,
@@ -332,12 +374,21 @@
       body.dark-mode .cv-entry-desc ul,
       body.dark-mode .skill-row {
         color: #222222 !important;
+        font-size: 0.78rem !important;
+        line-height: 1.42 !important;
+      }
+      .cv-entry-desc {
+        margin-top: 0.24rem !important;
+      }
+      .cv-entry-desc li {
+        margin-bottom: 0.15rem !important;
       }
       .skill-row strong,
       body.dark-mode .skill-row strong {
         color: #000000 !important;
       }
       .skills-table {
+        gap: 0.35rem !important;
         border-left-color: #780606 !important;
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
@@ -368,11 +419,14 @@
       ← Volver al Portfolio
     </a>
     <div class="top-bar-actions">
-      <button class="top-btn" id="theme-toggle-btn" aria-label="Cambiar entre modo cyberpunk y modo de lectura claro">
+      <button type="button" class="top-btn" id="theme-toggle-btn" aria-label="Cambiar entre modo cyberpunk y modo de lectura claro">
         <span id="theme-icon">☀️</span> <span id="theme-text">Modo Hoja Blanca</span>
       </button>
-      <button class="top-btn" onclick="window.print()" aria-label="Imprimir o guardar CV como PDF">
-        <span>🖨️ Imprimir / PDF</span>
+      <a href="./cv-kevin-martinez.pdf" download="cv-kevin-martinez.pdf" class="top-btn top-btn-download" aria-label="Descargar CV en archivo PDF">
+        <span>↓ Descargar PDF</span>
+      </a>
+      <button type="button" class="top-btn" onclick="window.print()" aria-label="Imprimir CV">
+        <span>🖨️ Imprimir</span>
       </button>
     </div>
   </div>
@@ -400,7 +454,7 @@
       <div class="cv-section cv-summary">
         <div class="cv-section-title">Sobre Mí | Perfil Profesional</div>
         <p>
-          Me desempeño con facilidad en la atención al público, el trabajo en equipo y el soporte técnico. Cuento con formación en Armado y Reparación de PC y en Programación (HTML, CSS y JavaScript), y utilizo herramientas de Inteligencia Artificial (IA) como apoyo para investigar y agilizar el trabajo. Mantengo un trato cordial y paciente con los clientes, aprendo rápido el manejo de cualquier sistema y busco sumar compromiso y soluciones prácticas en mi puesto de trabajo.
+          Me desempeño con facilidad en la atención al público, el trabajo en equipo y el soporte técnico. Cuento con formación en Armado y Reparación de PC, Programación (HTML, CSS y JavaScript) y manejo de herramientas de ofimática como Word, Excel, Google Drive y Google Docs. Uso la IA como apoyo puntual para investigar y agilizar tareas. Mantengo un trato cordial y paciente con los clientes, aprendo rápido nuevos sistemas y busco aportar soluciones prácticas.
         </p>
       </div>
 
@@ -421,7 +475,7 @@
           <div class="cv-entry-desc">
             <ul>
               <li>Realicé el armado, diagnóstico de fallas de hardware/software y mantenimiento preventivo de computadoras de escritorio y notebooks.</li>
-              <li>Instalé y configuré sistemas operativos Windows, controladores (drivers) y programas esenciales, dejando los equipos 100% operativos.</li>
+              <li>Instalé y configuré sistemas operativos Windows, controladores (drivers) y programas esenciales, dejando los equipos listos para su uso.</li>
               <li>Expliqué diagnósticos y soluciones técnicas de forma clara y cordial, priorizando la buena atención y la paciencia con cada usuario.</li>
             </ul>
           </div>
@@ -471,7 +525,8 @@
               <div class="cv-entry-sub">Centro de Formación Laboral N° 404 (CFL 404) – cfl404.ar</div>
             </div>
             <div class="cv-entry-right">
-              <div>Finalizado en 2026</div>
+              <div>Finalizado</div>
+              <div>Diploma obtenido</div>
             </div>
           </div>
         </div>
@@ -495,7 +550,7 @@
         <div class="cv-section-title">Habilidades e Idiomas</div>
         <div class="skills-table">
           <div class="skill-row">
-            <strong>Conocimientos Técnicos:</strong> Desarrollo web (HTML5, CSS3 y JavaScript), diseño adaptable (responsive), Git y GitHub Pages, armado, diagnóstico y reparación de PC, instalación y configuración de Windows y drivers, herramientas ofimáticas.
+            <strong>Conocimientos Técnicos:</strong> Desarrollo web (HTML5, CSS3 y JavaScript), diseño adaptable (responsive), Git y GitHub Pages, armado, diagnóstico y reparación de PC, instalación y configuración de Windows y drivers, herramientas ofimáticas (Word, Excel, Google Drive y Google Docs).
           </div>
           <div class="skill-row">
             <strong>Competencias Laborales:</strong> Atención al público, trato cordial y respetuoso, trabajo en equipo, aprendizaje rápido de nuevos sistemas, responsabilidad, puntualidad e incorporación inmediata.
@@ -508,10 +563,13 @@
 
     </div><!-- /cv-body -->
 
-    <!-- PRINT -->
+    <!-- PRINT & DOWNLOAD -->
     <div class="print-bar">
-      <button class="print-btn" onclick="window.print()">
-        ↓ Descargar / Imprimir CV en PDF
+      <a href="./cv-kevin-martinez.pdf" download="cv-kevin-martinez.pdf" class="print-btn">
+        ↓ Descargar CV en PDF
+      </a>
+      <button type="button" class="print-btn print-btn-secondary" onclick="window.print()">
+        🖨️ Imprimir CV
       </button>
     </div>
 
