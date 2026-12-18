@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "pdf": "node scripts/generate-cv-pdf.mjs",
+    "prebuild": "node scripts/generate-cv-pdf.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
