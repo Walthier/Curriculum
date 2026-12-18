@@ -288,19 +288,22 @@
     }
     .print-btn-secondary:hover { box-shadow: 5px 5px 0 #000; }
 
-    /* Impresión / exportación a PDF limpia garantizada en 1 hoja A4 (incluso desde Modo Cyberpunk) */
+    /* Impresión / exportación a PDF en Hoja Blanca pura (1 hoja A4, sin bloques negros ni colores) */
     @page {
       size: A4;
       margin: 10mm;
     }
 
     @media print {
+      html,
       body,
       body.dark-mode {
         background: #ffffff !important;
         color: #111111 !important;
         padding: 0 !important;
         min-height: auto !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
       }
       .top-bar,
       .print-bar {
@@ -313,58 +316,72 @@
         max-width: 100% !important;
         background: #ffffff !important;
       }
-      .cv-header {
-        background: #000000 !important;
-        color: #ffffff !important;
-        padding: 0.88rem 1.35rem !important;
-        gap: 0.22rem !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      .cv-header,
+      body.dark-mode .cv-header {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border-bottom: 2px solid #111111 !important;
+        padding: 0.2rem 0 0.85rem 0 !important;
+        gap: 0.25rem !important;
       }
-      .cv-name {
-        font-size: 1.6rem !important;
+      .cv-name,
+      .cv-name span,
+      body.dark-mode .cv-name,
+      body.dark-mode .cv-name span {
+        color: #000000 !important;
+        font-size: 1.65rem !important;
       }
-      .cv-role {
-        font-size: 0.8rem !important;
+      .cv-role,
+      body.dark-mode .cv-role {
+        color: #333333 !important;
+        font-size: 0.82rem !important;
+      }
+      .cv-contact-row,
+      .cv-contact-row span,
+      .cv-contact-row a,
+      body.dark-mode .cv-contact-row,
+      body.dark-mode .cv-contact-row span,
+      body.dark-mode .cv-contact-row a {
+        color: #222222 !important;
+        text-decoration: none !important;
       }
       .cv-contact-row {
-        gap: 0.25rem 0.95rem !important;
-        margin-top: 0.3rem !important;
-        font-size: 0.71rem !important;
+        gap: 0.28rem 0.95rem !important;
+        margin-top: 0.35rem !important;
+        font-size: 0.72rem !important;
       }
       .cv-body,
       body.dark-mode .cv-body {
+        background: #ffffff !important;
         color: #111111 !important;
-        padding: 0.85rem 1.35rem !important;
-        gap: 0.72rem !important;
+        padding: 0.9rem 0 0 0 !important;
+        gap: 0.82rem !important;
       }
       .cv-section-title,
       body.dark-mode .cv-section-title {
-        color: #780606 !important;
-        border-bottom-color: #000000 !important;
-        font-size: 0.71rem !important;
-        padding-bottom: 0.2rem !important;
-        margin-bottom: 0.45rem !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+        color: #000000 !important;
+        border-bottom: 1.5px solid #222222 !important;
+        font-size: 0.73rem !important;
+        padding-bottom: 0.22rem !important;
+        margin-bottom: 0.48rem !important;
       }
       .cv-entry {
-        margin-bottom: 0.52rem !important;
+        margin-bottom: 0.58rem !important;
       }
       .cv-entry-title,
       body.dark-mode .cv-entry-title {
         color: #000000 !important;
-        font-size: 0.86rem !important;
+        font-size: 0.88rem !important;
       }
       .cv-entry-sub,
       body.dark-mode .cv-entry-sub {
         color: #444444 !important;
-        font-size: 0.76rem !important;
+        font-size: 0.77rem !important;
       }
       .cv-entry-right,
       body.dark-mode .cv-entry-right {
-        color: #555555 !important;
-        font-size: 0.71rem !important;
+        color: #444444 !important;
+        font-size: 0.72rem !important;
       }
       .cv-summary p,
       .cv-entry-desc,
@@ -374,24 +391,23 @@
       body.dark-mode .cv-entry-desc ul,
       body.dark-mode .skill-row {
         color: #222222 !important;
-        font-size: 0.78rem !important;
-        line-height: 1.42 !important;
+        font-size: 0.8rem !important;
+        line-height: 1.46 !important;
       }
       .cv-entry-desc {
-        margin-top: 0.24rem !important;
+        margin-top: 0.26rem !important;
       }
       .cv-entry-desc li {
-        margin-bottom: 0.15rem !important;
+        margin-bottom: 0.16rem !important;
       }
       .skill-row strong,
       body.dark-mode .skill-row strong {
         color: #000000 !important;
       }
-      .skills-table {
-        gap: 0.35rem !important;
-        border-left-color: #780606 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
+      .skills-table,
+      body.dark-mode .skills-table {
+        gap: 0.38rem !important;
+        border-left: 2.5px solid #333333 !important;
       }
     }
 
