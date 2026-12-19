@@ -1535,6 +1535,10 @@ body.tab-hidden .anim-when-visible {
   background: radial-gradient(circle at 50% 50%, rgba(255, 165, 0, 0.16) 0%, rgba(120, 6, 6, 0.22) 55%, #060509 100%);
 }
 
+.screen-horror {
+  background: radial-gradient(circle at 50% 42%, rgba(220, 38, 38, 0.26) 0%, rgba(120, 6, 6, 0.24) 48%, #040307 100%);
+}
+
 .upcoming-status-bar {
   width: 100%;
   margin-top: 0.35rem;
@@ -2036,16 +2040,6 @@ body.tab-hidden .anim-when-visible {
     align-items: center;
     justify-content: center;
     text-align: center;
-  }
-
-  /* 3 columnas simétricas en Proyectos */
-  .projects-grid {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 1.5rem;
-  }
-
-  .projects-grid .project-actions-dual {
-    grid-template-columns: 1fr;
   }
 
   /* 3 columnas simétricas en Contacto */
