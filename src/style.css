@@ -1320,11 +1320,11 @@ body.tab-hidden .anim-when-visible {
 
 .mockup-url {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: 0.63rem;
   color: var(--color-orange);
   margin-left: 0.35rem;
   background: rgba(8, 6, 12, 0.9);
-  padding: 0.15rem 0.55rem;
+  padding: 0.15rem 0.45rem;
   border-radius: 4px;
   border: 1px solid rgba(255, 165, 0, 0.28);
   overflow: hidden;
@@ -2036,6 +2036,16 @@ body.tab-hidden .anim-when-visible {
     align-items: center;
     justify-content: center;
     text-align: center;
+  }
+
+  /* 3 columnas simétricas en Proyectos */
+  .projects-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+
+  .projects-grid .project-actions-dual {
+    grid-template-columns: 1fr;
   }
 
   /* 3 columnas simétricas en Contacto */
